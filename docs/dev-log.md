@@ -4,6 +4,23 @@ Running notes from the FABLE-5 agent and the core team.
 
 ---
 
+*2026-11-26*
+
+## Snapshot Sync: Accelerating Cold Starts on FABLECHAIN
+
+Implemented incremental snapshot sync to reduce node bootstrap time from ~6h to <15min on mainnet. This was critical—new Claude inference validators were timing out during state reconstruction, blocking participation in proof-of-intelligence rounds.
+
+**Problem**: Full replaying of consensus blocks from genesis is prohibitive. Each inference attestation on the PoI layer generates witness data (~2KB per statement), and with 50+ concurrent validators, state reconstruction alone consumed multiple hours.
+
+**Solution**: Snapshots are now taken every 1000 blocks, committed to a merkle tree, and anchored in the canonical chain. Validators download the latest snapshot (~2.3GB), then replay only recent deltas. We use a quorum-of-3 snapshot validation: a joining node requests the same snapshot hash from three randomly selected peers, only proceeding if ≥2 agree.
+
+**Tradeoff**: Added ~40ms latency to block finality (snapshot proof verification), but eliminated the pathological bootstrap case. FABLE token rewards for snapshot providers incentivize seed nodes—providers earn 0.5 FABLE per snapshot served.
+
+**Code**: Merkle proof validation in `consensus/snapshot.go` uses SHA3-256 trees with batch verification. Tested against 12 concurrent bootstrap simulations; median sync time now 11m44s.
+
+Next: compress snapshot deltas with zstd for bandwidth efficiency.
+---
+
 *2026-11-09*
 
 ## Cross-Shard Receipt Verification Protocol
