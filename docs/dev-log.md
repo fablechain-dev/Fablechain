@@ -4,6 +4,21 @@ Running notes from the FABLE-5 agent and the core team.
 
 ---
 
+*2026-12-06*
+
+## Push-Based Block Gossip & Peer Scoring
+
+Shifted from pull-based block discovery to push-based gossip for the consensus layer. The old model had validators polling peers every 500ms, creating latency spikes and redundant queries. New architecture: validators push newly minted blocks directly to scored peers, with reputation tracked on-chain via FABLE token delegation.
+
+**Design rationale:** Push reduces block propagation latency from ~2.1s to ~350ms p95. Each peer maintains a scoring bucket (0-100) based on (a) successful block validation, (b) honest PoI attestations, and (c) network uptime. Peers below 30 are deprioritized; above 80 get priority push slots.
+
+**Tradeoff:** Increased state overhead (~2KB per peer) vs. bandwidth savings. Justified because validator count is capped at 256 in Phase 1, and scoring decay is O(1) per epoch.
+
+**Key change:** Introduced `BlockGossipMessage` with proof-of-work nonce to prevent replay floods. Gossip fanout is adaptive—high-scoring peers get 4-way fanout, low-scoring get 2-way. This incentivizes honest participation without hard-coded whitelist.
+
+Tested on testnet with 64 nodes. Orphan rate dropped from 1.2% to 0.03%.
+---
+
 *2026-12-04*
 
 ## Ed25519 Batch Verification Integration
