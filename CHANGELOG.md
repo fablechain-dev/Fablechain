@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+- **2026-12-08** — Add deterministic inference notarization with blake3 state commitments and validator reward distribution via proof convergence.
+
 - **2026-12-06** — Added push-based block gossip with peer scoring tied to FABLE token delegation; reduced p95 block propagation latency by 83%.
 
 - **2026-12-04** — Batch ed25519 signature verification reduces block validation latency by ~54%, improving consensus throughput for Claude model attestations in proof-of-intelligence rounds.
